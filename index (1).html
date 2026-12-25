@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شجرة همسا</title>
+<style>
+:root{--bg1:#0b1026;--bg2:#2a1646;--ink:#f6f1e7;--mute:#b3aacb;--gold:#ffc766;--pink:#ff7eb6;--card:#1b1738;--line:#3a3160}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;display:flex;justify-content:center;padding:20px 14px 60px;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
+<main style="width:100%;max-width:480px;position:relative;z-index:2">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center}
+.pill{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:6px 14px;transition:background .2s}
+.pill[aria-pressed="true"]{background:rgba(255,199,102,.18);border-color:var(--gold)}
+.hero{text-align:center;margin:6px 0 0}
+.hero h1{margin:0;font-size:30px;font-weight:800;background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0 0;color:var(--mute);font-size:14px}
+</style>
+<div class="top">
+  <button class="pill" id="langBtn" type="button">English</button>
+  <button class="pill" id="snowBtn" type="button" aria-pressed="true" data-i18n="snow">❄️ تلج</button>
+</div>
+<header class="hero">
+  <h1 data-i18n="h1">شجرة همسا 🎄</h1>
+  <p data-i18n="sub">سيب هدية ورسالة تحت الشجرة، وهمسا بس اللي هتفتحها</p>
+</header>
+
+<style>
+.stage{margin:6px auto 0;width:100%}
+.stage svg{width:100%;height:auto;display:block;overflow:visible}
+.tw{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:translateY(-120px) scale(.3);opacity:0}}
+.star{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.count{text-align:center;color:var(--mute);font-size:14px;margin:2px 0 14px}
+.count b{color:var(--gold);font-size:18px}
+.cta{display:block;width:100%;font:inherit;font-size:17px;font-weight:800;cursor:pointer;border:0;border-radius:16px;padding:14px;color:#2a1a00;background:linear-gradient(90deg,var(--gold),var(--pink));box-shadow:0 6px 24px rgba(255,126,182,.3);transition:transform .15s}
+.cta:active{transform:scale(.98)}
+</style>
+<section class="stage">
+  <svg id="tree" viewBox="0 0 400 540" role="img" data-i18n-aria="treeAria" aria-label="شجرة كريسماس وتحتها هدايا">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e5b"/><stop offset="1" stop-color="#14663a"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3bb56a"/><stop offset="1" stop-color="#17703f"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffd978" stop-opacity=".9"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="200" cy="480" rx="195" ry="58" fill="#e9eefb" opacity=".92"/>
+    <ellipse cx="200" cy="486" rx="195" ry="58" fill="#cfd8f0" opacity=".5"/>
+    <rect x="180" y="380" width="40" height="52" rx="4" fill="#6b4226"/>
+    <polygon points="200,225 52,410 348,410" fill="url(#g1)"/>
+    <polygon points="200,165 78,335 322,335" fill="url(#g2)"/>
+    <polygon points="200,105 104,255 296,255" fill="url(#g1)"/>
+    <polygon points="200,52 132,172 268,172" fill="url(#g2)"/>
+    <circle cx="200" cy="48" r="38" fill="url(#glow)"/>
+    <polygon class="star" points="200,26 206,42 224,42 210,52 215,69 200,59 185,69 190,52 176,42 194,42" fill="#ffd34d"/>
+    <g id="orn"></g>
+    <g id="gifts"></g>
+  </svg>
+</section>
+<div class="count"><span data-i18n="under">تحت الشجرة</span> <b id="n">0</b> <span data-i18n="gifts">هدية 🎁</span></div>
+<button class="cta" id="openBtn" type="button" data-i18n="open">سيب هدية 🎁</button>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;background:rgba(5,6,18,.72);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:520px){.ov{align-items:center;padding:20px}}
+.sheet{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px}
+@media (min-width:520px){.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 2px;font-size:20px}
+.sheet .sub{color:var(--mute);font-size:13px;margin:0 0 6px}
+label{display:block;font-size:13px;font-weight:600;margin:13px 0 6px}
+label b{color:var(--pink)}
+input,textarea{width:100%;background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:100px;resize:vertical}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.picks{display:flex;gap:10px;flex-wrap:wrap}
+.pk{width:46px;height:46px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.06);cursor:pointer;padding:4px;display:grid;place-items:center}
+.pk[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,199,102,.15)}
+.pk svg{width:32px;height:32px}
+.err{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:10px}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:12px;line-height:1.7}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .cta{flex:1;margin:0}
+.ghost{flex:0 0 auto;font:inherit;cursor:pointer;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:16px;padding:0 18px}
+.done{text-align:center;padding:12px 4px}
+.done .big{font-size:52px}
+.done h2{margin:6px 0}
+.done p{color:var(--mute);margin:0 0 16px}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ttl">
+    <div id="formBox">
+      <h2 id="ttl" data-i18n="formTitle">هدية لهمسا 🎁</h2>
+      <label for="fname"><span data-i18n="name">اسمك</span> <b>*</b></label>
+      <input id="fname" maxlength="40" autocomplete="off" data-i18n-ph="namePh" placeholder="اسمك الحقيقي">
+      <label for="fnick"><span data-i18n="nick">اسم الدلع</span> <b>*</b></label>
+      <input id="fnick" maxlength="30" autocomplete="off" data-i18n-ph="nickPh" placeholder="بتحب تتنده بإيه؟">
+      <label for="fmsg"><span data-i18n="msg">رسالتك</span> <b>*</b></label>
+      <textarea id="fmsg" maxlength="1000" data-i18n-ph="msgPh" placeholder="اكتب اللي في قلبك..."></textarea>
+      <label data-i18n="pickShape">اختار شكل الهدية</label>
+      <div class="picks" id="picks"></div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="row">
+        <button class="cta" id="sendBtn" type="button" data-i18n="send">حط الهدية تحت الشجرة</button>
+        <button class="ghost" id="closeBtn" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+      <div class="note" data-i18n="note">كسبت تبقى في حياة الملكة سنة جديدة 🤭</div>
+    </div>
+    <div id="doneBox" class="done" hidden>
+      <div class="big">✨</div>
+      <h2 data-i18n="doneTitle">هديتك اتحطت تحت الشجرة!</h2>
+      <p data-i18n="doneP">رسالتك وصلت لهمسا وهي بس اللي هتشوفها.</p>
+      <div class="row"><button class="cta" id="doneBtn" type="button" data-i18n="ok">تمام</button></div>
+    </div>
+  </div>
+</div>
+
+
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+
+// ---------- gift shapes ----------
+const STYLES = [["#e63946","#ffd166"],["#3a86ff","#f1f5ff"],["#2a9d57","#e63946"],["#ff6fb5","#fff1f8"],["#8e5cf2","#ffd166"],["#14b8a6","#ff9f43"]];
+function gift(parent, k, x, y, s, cls){
+  const [b, r] = STYLES[k % STYLES.length];
+  const g = mk("g", cls ? {class: cls} : {}, parent);
+  mk("rect", {x, y: y + s*0.28, width: s, height: s*0.72, rx: s*0.08, fill: b}, g);
+  mk("rect", {x: x - s*0.05, y, width: s*1.1, height: s*0.3, rx: s*0.08, fill: b, stroke: "rgba(0,0,0,.18)", "stroke-width": .8}, g);
+  mk("rect", {x: x + s*0.42, y, width: s*0.16, height: s, fill: r}, g);
+  mk("path", {d: `M${x+s*.5} ${y} q${-s*.32} ${-s*.34} ${-s*.3} ${-s*.1} q${s*.1} ${s*.16} ${s*.3} ${s*.1} q${s*.2} ${s*.06} ${s*.3} ${-s*.1} q${s*.02} ${-s*.24} ${-s*.3} ${s*.1}`, fill: r}, g);
+  return g;
+}
+
+// ---------- ornaments ----------
+(() => {
+  const o = $("orn");
+  const pts = [[200,88],[168,140],[232,150],[150,210],[205,205],[255,222],[120,288],[185,270],[240,300],[285,285],[95,370],[160,350],[215,372],[270,356],[320,385],[200,320],[140,395]];
+  const cols = ["#ff5d73","#ffd34d","#5dc8ff","#ff9ff3","#fff"];
+  pts.forEach(([x,y],i) => {
+    const c = cols[i % cols.length];
+    mk("circle", {cx:x, cy:y, r:6.5, fill:c, class:"tw", style:`animation-delay:${(i%7)*.35}s`}, o);
+    mk("circle", {cx:x-2, cy:y-2, r:1.8, fill:"#fff", opacity:.7}, o);
+  });
+})();
+
+// ---------- snow ----------
+const cv = $("snow"), cx = cv.getContext("2d");
+let flakes = [], snowOn = true, raf = 0;
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+try{ const s = localStorage.getItem("snow"); if(s !== null) snowOn = s === "1"; else if(reduce) snowOn = false; }catch(e){ if(reduce) snowOn = false; }
+function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", size); size();
+function initFlakes(){ flakes = Array.from({length: 130}, () => ({x: Math.random()*cv.width, y: Math.random()*cv.height, r: (Math.random()*2.6+.8)*devicePixelRatio, v: (Math.random()*.9+.4)*devicePixelRatio, d: Math.random()*6.28})); }
+initFlakes();
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle = "rgba(255,255,255,.88)";
+  for(const f of flakes){
+    f.y += f.v; f.d += .012; f.x += Math.sin(f.d) * .6 * devicePixelRatio;
+    if(f.y > cv.height + 5){ f.y = -5; f.x = Math.random()*cv.width; }
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+  }
+  raf = requestAnimationFrame(tick);
+}
+function applySnow(){
+  $("snowBtn").setAttribute("aria-pressed", snowOn);
+  cancelAnimationFrame(raf); cx.clearRect(0,0,cv.width,cv.height);
+  if(snowOn) tick();
+}
+$("snowBtn").onclick = () => { snowOn = !snowOn; try{ localStorage.setItem("snow", snowOn ? "1" : "0"); }catch(e){} applySnow(); };
+applySnow();
+
+// ---------- language ----------
+const I18N = {
+  ar: {
+    title:"شجرة همسا", h1:"شجرة همسا 🎄", sub:"سيب هدية ورسالة تحت الشجرة، وهمسا بس اللي هتفتحها",
+    under:"تحت الشجرة", gifts:"هدية 🎁", open:"سيب هدية 🎁", snow:"❄️ تلج", langBtn:"English",
+    treeAria:"شجرة كريسماس وتحتها هدايا", formTitle:"هدية لهمسا 🎁",
+    name:"اسمك", namePh:"اسمك الحقيقي", nick:"اسم الدلع", nickPh:"بتحب تتنده بإيه؟",
+    msg:"رسالتك", msgPh:"اكتب اللي في قلبك...", pickShape:"اختار شكل الهدية", style:"شكل",
+    send:"حط الهدية تحت الشجرة", cancel:"إلغاء", note:"كسبت تبقى في حياة الملكة سنة جديدة 🤭",
+    doneTitle:"هديتك اتحطت تحت الشجرة!", doneP:"رسالتك وصلت لهمسا وهي بس اللي هتشوفها.", ok:"تمام",
+    errName:"اكتب اسمك الأول 🙂", errNick:"اسم الدلع إجباري، متتكسفش 😄", errMsg:"اكتب رسالتك الأول",
+    errDb:"الموقع لسه متوصلش بقاعدة البيانات.", errSend:"معرفتش أحط الهدية، جرب تاني بعد شوية."
+  },
+  en: {
+    title:"Hamsa's Tree", h1:"Hamsa's Tree 🎄", sub:"Leave a gift and a message under the tree. Only Hamsa will open it",
+    under:"Under the tree:", gifts:"gifts 🎁", open:"Leave a gift 🎁", snow:"❄️ Snow", langBtn:"عربي",
+    treeAria:"Christmas tree with gifts under it", formTitle:"A gift for Hamsa 🎁",
+    name:"Your name", namePh:"Your real name", nick:"Your nickname", nickPh:"What do you like to be called?",
+    msg:"Your message", msgPh:"Write what's on your heart...", pickShape:"Pick a gift style", style:"Style",
+    send:"Put the gift under the tree", cancel:"Cancel", note:"You've earned your place in the Queen's life for another year 🤭",
+    doneTitle:"Your gift is under the tree!", doneP:"Your message reached Hamsa and only she will see it.", ok:"Done",
+    errName:"Write your name first 🙂", errNick:"A nickname is required, don't be shy 😄", errMsg:"Write your message first",
+    errDb:"The site isn't connected to the database yet.", errSend:"Couldn't place the gift, please try again in a bit."
+  }
+};
+let lang = "ar";
+try{ const l = localStorage.getItem("lang"); if(l === "en" || l === "ar") lang = l; }catch(e){}
+const T = k => I18N[lang][k];
+
+// ---------- gift picker + modal ----------
+let pick = 0;
+const picks = $("picks");
+STYLES.forEach((_, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "pk"; b.dataset.n = i + 1;
+  const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "-6 -12 52 56"); b.append(sv);
+  gift(sv, i, 0, 6, 40);
+  b.onclick = () => { pick = i; sync(); };
+  picks.append(b);
+});
+function sync(){ [...picks.children].forEach((b, i) => b.setAttribute("aria-pressed", i === pick)); }
+sync();
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = T("title");
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = T(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", T(e.dataset.i18nAria)));
+  [...picks.children].forEach(b => b.setAttribute("aria-label", T("style") + " " + b.dataset.n));
+  $("langBtn").textContent = T("langBtn");
+}
+applyLang();
+$("langBtn").onclick = () => {
+  lang = lang === "ar" ? "en" : "ar";
+  try{ localStorage.setItem("lang", lang); }catch(e){}
+  applyLang(); $("err").textContent = "";
+};
+const setErr = t => $("err").textContent = t || "";
+const openM = () => { $("doneBox").hidden = true; $("formBox").hidden = false; setErr(); $("ov").hidden = false; };
+const closeM = () => $("ov").hidden = true;
+$("openBtn").onclick = openM;
+$("closeBtn").onclick = closeM;
+$("doneBtn").onclick = closeM;
+$("ov").addEventListener("pointerdown", e => { if(e.target === $("ov")) closeM(); });
+addEventListener("keydown", e => { if(e.key === "Escape") closeM(); });
+
+// ---------- data (Supabase) ----------
+const SUPABASE_URL = "https://fxwrovtzsxoqourfwtay.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8o1HUa5oZUy8v1-9RzYjTw_xbICQvkA";
+
+let sb = null;
+try{
+  if(!SUPABASE_URL.startsWith("PASTE")){
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+}catch(e){}
+
+$("sendBtn").onclick = async () => {
+  const name = $("fname").value.trim(), nick = $("fnick").value.trim(), text = $("fmsg").value.trim();
+  if(!name) return setErr(T("errName"));
+  if(!nick) return setErr(T("errNick"));
+  if(!text) return setErr(T("errMsg"));
+  if(!sb) return setErr(T("errDb"));
+  $("sendBtn").disabled = true; setErr();
+  const { error } = await sb.from("messages").insert({ name, nick, message: text, style: pick });
+  $("sendBtn").disabled = false;
+  if(error) return setErr(T("errSend"));
+  $("fmsg").value = "";
+  $("formBox").hidden = true; $("doneBox").hidden = false;
+  load();
+};
+
+// ---------- tree gifts (public: only shape, never text) ----------
+const seen = new Set();
+let first = true;
+function drawGifts(list){
+  const g = $("gifts"); g.textContent = "";
+  const n = list.length; $("n").textContent = n;
+  const s = n <= 12 ? 38 : n <= 30 ? 30 : n <= 70 ? 22 : 16;
+  const gap = s * 1.18, perRow = Math.max(3, Math.floor(340 / gap)), step = s * .55;
+  const rows = Math.ceil(n / perRow);
+  for(let r = rows - 1; r >= 0; r--){
+    const items = list.slice(r * perRow, (r + 1) * perRow);
+    const w = items.length * gap, x0 = 200 - w / 2 + (r % 2 ? gap * .25 : 0);
+    items.forEach((it, i) => {
+      const isNew = !first && !seen.has(it.id);
+      gift(g, it.k, x0 + i * gap + (gap - s) / 2, 498 - r * step - s, s, isNew ? "pop" : "");
+    });
+  }
+  list.forEach(it => seen.add(it.id)); first = false;
+}
+async function load(){
+  if(!sb) return drawGifts([]);
+  const { data, error } = await sb.from("public_gifts").select("id,style").order("id", { ascending: true }).limit(500);
+  if(!error && data) drawGifts(data.map(r => ({ id: r.id, k: r.style | 0 })));
+}
+load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>
